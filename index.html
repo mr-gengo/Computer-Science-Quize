@@ -38,7 +38,6 @@ footer{text-align:center;padding:22px;color:#52657f}footer a{color:#172b5c;font-
 <img src="logo.png" class="logo" onerror="this.style.display='none'">
 <div class="tag">AI-POWERED QUIZ & LEARNING ANALYTICS</div>
 </header>
-
 <main>
 <section id="login" class="card">
 <h1>Sign in to your portal</h1>
@@ -64,16 +63,21 @@ footer{text-align:center;padding:22px;color:#52657f}footer a{color:#172b5c;font-
 <button id="start" disabled>Choose a topic first</button>
 <a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a>
 </div>
-
 <div id="quiz" hidden><div id="timer"></div><section class="card" id="q"></section></div>
 <section class="card" id="result" hidden></section>
 </main>
-
 <footer>Designed by <b>Mr Gengo</b><br><a href="tel:+263773790748">+263 773 790 748</a></footer>
 
 <script>
 const EMAILJS={key:"",service:"",template:""};
-const CLASS_CODES=[];
+const SHEET_URL="PASTE_YOUR_WEB_APP_URL_HERE";
+const CLASSES={
+ "h4ge2vs4":"Form 1 Platinum",
+ "ozuksarf":"Form 1 G and 1 D",
+ "fmy26zcv":"Form 2",
+ "smtyzggz":"Form 3"
+};
+const CLASS_CODES=Object.keys(CLASSES);
 const MINUTES=20,MAX=2;
 
 const DATA={
@@ -97,7 +101,7 @@ const pairs=t=>DATA[t].split(';').map(p=>p.split('='));
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let user='',topic='',otp='',expires=0,tries=0,st=null,tick;
+let user='',classCode='',topic='',otp='',expires=0,tries=0,st=null,tick;
 const key=()=>'cs:'+user+':'+topic;
 const rec=()=>load(key())||{used:0,best:0,live:null};
 const show=id=>{['login','home','quiz','result'].forEach(x=>$('#'+x).hidden=x!==id);$('#secure').hidden=id!=='login';scrollTo(0,0)};
@@ -105,9 +109,10 @@ const show=id=>{['login','home','quiz','result'].forEach(x=>$('#'+x).hidden=x!==
 $('#send').onclick=async()=>{
  const email=$('#email').value.trim().toLowerCase(),code=$('#code').value.trim();
  if(!/^[^\s@]+@gmail\.com$/.test(email)||!code)return alert('Enter Gmail and class code');
- if(CLASS_CODES.length&&!CLASS_CODES.includes(code))return alert('Wrong class code');
+ if(!CLASS_CODES.includes(code))return alert('Wrong class code');
  otp=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
- expires=Date.now()+5*60000;tries=0;user=email;$('#send').disabled=true;
+ expires=Date.now()+5*60000;tries=0;user=email;classCode=code;
+ localStorage.setItem('code',code);$('#send').disabled=true;
  try{
   if(EMAILJS.key){await emailjs.send(EMAILJS.service,EMAILJS.template,{to_email:email,otp},{publicKey:EMAILJS.key});$('#msg').textContent='OTP sent to Gmail. Check inbox/spam.'}
   else $('#msg').textContent='DEMO MODE: Your OTP is '+otp;
@@ -126,7 +131,7 @@ function home(){
  document.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{topic=names[b.dataset.i];home();$('#read').scrollIntoView({behavior:'smooth'})});
  if(!topic)return;
  const r=rec();$('#read').hidden=false;
- $('#read').innerHTML=`<h2>📖 ${topic}</h2><p>Read first, then start quiz.</p><dl>${pairs(topic).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><p style="margin-top:14px"><b>Attempts:</b> ${r.used}/${MAX} · <b>Best:</b> ${r.best}/20</p>`;
+ $('#read').innerHTML=`<h2>📖 ${topic}</h2><p>${CLASSES[classCode]} · Read first, then start quiz.</p><dl>${pairs(topic).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><p style="margin-top:14px"><b>Attempts:</b> ${r.used}/${MAX} · <b>Best:</b> ${r.best}/20</p>`;
  const b=$('#start');b.disabled=!r.live&&r.used>=MAX;
  b.textContent=r.live?'▶ Resume quiz':b.disabled?'No attempts left':`▶ Start quiz (${MINUTES} minutes)`;
 }
@@ -155,9 +160,17 @@ function finish(){
  const score=st.qs.filter((q,i)=>st.ans[i]===q.a).length;
  const wrong=st.qs.map((q,i)=>st.ans[i]===q.a?'':`<p>❌ ${esc(q.d)}<br><b>${esc(q.a)}</b></p>`).join('');
  const r=rec();r.live=null;r.best=Math.max(r.best,score);save(key(),r);st=null;
- const text=`Computer Science: ${topic}\nStudent: ${user}\nScore: ${score}/20 (${score*5}%)`;
+
+ if(SHEET_URL.startsWith('https://')){
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({
+   className:CLASSES[classCode],email:user,code:classCode,
+   topic:topic,score:score,percent:score*5,attempt:r.used
+  })});
+ }
+
+ const text=`Computer Science: ${topic}\nClass: ${CLASSES[classCode]}\nStudent: ${user}\nScore: ${score}/20 (${score*5}%)`;
  show('result');
- $('#result').innerHTML=`<h2>${esc(topic)}</h2><h1>${score}/20 (${score*5}%)</h1><button id="copy">Copy result for Google Classroom</button><a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a><button id="done">Back to topics</button>${wrong?'<h2 style="margin-top:14px">Revise these</h2>'+wrong:''}`;
+ $('#result').innerHTML=`<h2>${esc(topic)}</h2><h1>${score}/20 (${score*5}%)</h1><p>${CLASSES[classCode]} · Result sent to teacher</p><button id="copy">Copy result for Google Classroom</button><a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a><button id="done">Back to topics</button>${wrong?'<h2 style="margin-top:14px">Revise these</h2>'+wrong:''}`;
  $('#copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>alert('Copied'));
  $('#done').onclick=home;
 }
