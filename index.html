@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Science Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 20% 10%,#fff 0,#eaf2ff 35%,#dbe8fb 100%);color:#172b45;line-height:1.5;padding:20px 0}
+body:before{content:"";position:fixed;inset:0;background-image:radial-gradient(#9db8dd55 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+header,main,footer{position:relative}
+header{text-align:center;padding:10px 14px 4px}
+.logo{width:118px;height:118px;object-fit:contain;display:block;margin:auto;background:#fff;padding:6px}
+.tag{letter-spacing:3px;font-size:11px;font-weight:700;color:#5b6f8f;margin:14px 0 18px}
+main{max-width:620px;margin:auto;padding:14px}
+.card{background:#f8fbff;border-radius:32px;padding:26px 22px;margin-bottom:14px;box-shadow:0 18px 45px #6b8fc733}
+h1{font-size:28px;color:#172b5c}h2{font-size:21px;color:#172b5c;margin-bottom:8px}
+.sub{color:#52657f;font-size:16px;margin-bottom:18px}
+.toggle{display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;padding:6px;box-shadow:0 4px 18px #0001;margin-bottom:20px}
+.toggle span{text-align:center;padding:14px;border-radius:14px;font-weight:700;color:#64748f}
+.toggle .active{background:#172b5c;color:#fff}
+label{display:block;letter-spacing:2px;font-size:11px;font-weight:700;color:#405671;margin:16px 0 8px}
+input,button,.btn{display:block;width:100%;min-height:56px;border-radius:16px;font-size:16px;margin-top:10px;padding:13px}
+input{border:1.5px solid #d7e1ef;background:#fff}
+button,.btn{border:0;background:#172b5c;color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.4}
+.topic{text-align:left;background:#fff;color:#172b5c;border:1.5px solid #d7e1ef}
+.topic.on{background:#eaf2ff;border-color:#172b5c}
+.option{text-align:left;background:#fff;color:#172b45;font-weight:400;border:1.5px solid #d7e1ef}
+.option.on{background:#172b5c;color:#fff}
+#timer{position:sticky;top:10px;z-index:5;background:#b3261e;color:#fff;text-align:center;font-size:26px;font-weight:800;border-radius:16px;padding:10px;margin-bottom:12px}
+dt{font-weight:700;color:#172b5c;margin-top:12px}
+[hidden]{display:none!important}
+.secure{text-align:center;color:#6b7d97;font-size:14px}
+footer{text-align:center;padding:22px;color:#52657f}footer a{color:#172b5c;font-weight:700}
+</style></head>
+<body>
+<header>
+<img src="logo.png" class="logo" onerror="this.style.display='none'">
+<div class="tag">AI-POWERED QUIZ & LEARNING ANALYTICS</div>
+</header>
+
+<main>
+<section id="login" class="card">
+<h1>Sign in to your portal</h1>
+<p class="sub">Access quizzes, results and learning tools.</p>
+<div class="toggle"><span class="active">🎒 Learner</span></div>
+<label>GMAIL ADDRESS</label>
+<input id="email" type="email" placeholder="👤  your.name@gmail.com">
+<label>GOOGLE CLASS CODE</label>
+<input id="code" placeholder="🎒  Enter class code">
+<button id="send">Send OTP to my Gmail</button>
+<div id="otpBox" hidden>
+<label>OTP CODE</label>
+<input id="otp" inputmode="numeric" maxlength="6" placeholder="🔒  Enter 6-digit OTP">
+<button id="verify">Sign In to Learner Workspace</button>
+</div>
+<p id="msg" style="margin-top:12px"></p>
+</section>
+<div class="secure" id="secure">🛡️ Secure access · Computer Science Portal</div>
+
+<div id="home" hidden>
+<section class="card"><h2>Choose a topic</h2><div id="topics"></div></section>
+<section class="card" id="read" hidden></section>
+<button id="start" disabled>Choose a topic first</button>
+<a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a>
+</div>
+
+<div id="quiz" hidden><div id="timer"></div><section class="card" id="q"></section></div>
+<section class="card" id="result" hidden></section>
+</main>
+
+<footer>Designed by <b>Mr Gengo</b><br><a href="tel:+263773790748">+263 773 790 748</a></footer>
+
+<script>
+const EMAILJS={key:"",service:"",template:""};
+const CLASS_CODES=[];
+const MINUTES=20,MAX=2;
+
+const DATA={
+"Data Representation":"Bit=A single 0 or 1;Byte=A group of 8 bits;Binary=Base 2;Denary=Base 10;Hexadecimal=Base 16;ASCII=7-bit character code;Unicode=World language character code;Pixel=Smallest part of image;Resolution=Number of pixels;Colour depth=Bits per pixel;Sampling rate=Samples per second;Lossy=Permanently removes data;Lossless=Exact rebuilding;Overflow=Result too large;Kibibyte=1024 bytes;Parity bit=Detects errors;Check digit=Validates number;Metadata=Data about file;Nibble=4 bits;Sample resolution=Bits per sample",
+"Automated Systems":"Sensor=Measures physical quantity;Actuator=Creates movement;Microprocessor=Decides using stored values;ADC=Analogue to digital;DAC=Digital to analogue;Feedback=Output affects input;Open loop=Ignores output;Closed loop=Adjusts using output;Temperature sensor=Greenhouse input;Light sensor=Street lamp input;Pressure sensor=Weight input;Infrared sensor=Motion alarm;Moisture sensor=Irrigation input;Embedded system=Computer inside device;Robot=Programmable machine;Stored value=Preset figure;Buzzer=Sound output;Motor=Opens door;Monitoring=Records readings;Control=Changes conditions",
+"Hardware and Software":"Hardware=Physical parts;Software=Programs;CPU=Executes instructions;ALU=Arithmetic and logic;Control unit=Coordinates cycle;Register=Fast CPU storage;Cache=Fast frequent data;RAM=Volatile memory;ROM=Start-up memory;SSD=Flash storage;Hard disk=Magnetic storage;Optical disc=Laser storage;Operating system=Manages hardware;Application software=User tasks;Utility software=Maintenance;Device driver=Peripheral communication;Input device=Sends data in;Output device=Shows results;Compiler=Translates whole program;Interpreter=Line by line",
+"Communication and Internet Technologies":"LAN=One building network;WAN=Large area network;Internet=Global network;WWW=Linked web pages;Router=Joins networks;Switch=Sends to intended device;NIC=Connects to network;IP address=Logical device number;MAC address=Manufacturer identifier;DNS=Domain to IP;URL=Web address;HTTP=Web page protocol;HTTPS=Encrypted web;SMTP=Sends email;FTP=Transfers files;Browser=Displays pages;ISP=Internet provider;Bandwidth=Data per second;Packet=Block of data;Protocol=Communication rules",
+"Security and Ethics":"Malware=Harmful software;Virus=Attaches to files;Worm=Spreads itself;Trojan=Disguised malware;Spyware=Records activity;Ransomware=Locks for payment;Phishing=Fake messages;Pharming=Fake website redirect;Hacking=Unauthorised access;Firewall=Filters traffic;Encryption=Scrambles data;Antivirus=Removes malware;Biometrics=Body identification;Two-factor=Two proofs;Backup=Spare copy;Copyright=Protects work;Plagiarism=Copying as own;Piracy=Illegal copying;Data protection=Personal data rules;Netiquette=Online manners",
+"SDLC":"Analysis=Study requirements;Design=Plan screens and data;Development=Build program;Testing=Find errors;Implementation=Put into use;Maintenance=Fix and improve;Feasibility=Is it worthwhile;Interview=Face questions;Questionnaire=Many people forms;Observation=Watch work;Document analysis=Study forms;Direct changeover=Old stops new starts;Parallel running=Both together;Pilot running=One branch first;Phased=One part at a time;Normal data=Typical valid;Extreme data=Valid limits;Abnormal data=Invalid;User documentation=Operating guide;Technical documentation=Programmer details",
+"Algorithms":"Algorithm=Step by step solution;Pseudocode=Plain language plan;Flowchart=Diagram steps;Oval=Start stop;Parallelogram=Input output;Rectangle=Process;Diamond=Decision;Sequence=In order;Selection=Choose path;Iteration=Repeat;Counting=Add 1 each time;Totalling=Running sum;Linear search=One by one;Binary search=Halve sorted list;Bubble sort=Swap adjacent;Trace table=Dry run values;Validation=Sensible input check;Verification=Copied accurately;Decomposition=Break problem;Abstraction=Remove detail",
+"Programming":"Variable=Value can change;Constant=Value fixed;Integer=Whole number;Real=Decimal number;Boolean=True false;String=Characters;Char=Single character;Array=Many values one name;Index=Array position;FOR loop=Known repeats;WHILE loop=Test before;REPEAT UNTIL=Test after;IF statement=Condition true;CASE statement=Many values;Procedure=No return;Function=Returns value;Parameter=Passed value;Syntax error=Language rules;Logic error=Wrong result;Runtime error=Stops while running",
+"Database":"Database=Organised data;Table=Rows columns;Record=One item data;Field=One category;Primary key=Unique identifier;Foreign key=Links tables;Query=Select matching;Form=Enter data;Report=Formatted printout;DBMS=Manages database;Relationship=Link tables;Redundancy=Repeated data;Integrity=Accuracy consistency;Flat file=One table;SELECT=Choose fields;FROM=Name table;WHERE=Criteria;ORDER BY=Sort;Short text=Phone number type;Validation rule=Field limit",
+"Web Designing":"HTML=Page structure;CSS=Page style;JavaScript=Interactivity;Tag=Angle brackets;Attribute=Extra information;Heading=Main title element;Paragraph=Text element;Hyperlink=Link element;Image=Picture element;Unordered list=Bulleted list;Ordered list=Numbered list;Table=Rows columns;href=Link destination;src=Picture location;alt=Picture text;Selector=Picks elements;Web server=Delivers pages;Hosting=Stores site;Responsive=Adapts screen;Wireframe=Page sketch",
+"Artificial Intelligence":"AI=Human-like intelligence;Machine learning=Improves from data;Deep learning=Neural networks;Neural network=Connected nodes;Training data=Teaching examples;Expert system=Specialist advice;Knowledge base=Stored facts;Rule base=IF THEN rules;Inference engine=Applies rules;Explanation system=Why conclusion;Chatbot=Converses;NLP=Understands language;Computer vision=Interprets images;Robotics=Physical machines;Supervised=Labelled examples;Unsupervised=Unlabelled patterns;Bias=Unfair data;Turing test=Pass as human;Generative AI=Creates content;Automation=Little human effort",
+"Technopreneurship":"Technopreneur=Tech business person;Innovation=Useful new idea;Invention=New creation;Startup=Young business;Business plan=Goals document;Market research=Customer needs;Target market=Aimed group;SWOT=Strengths weaknesses;Capital=Start money;Revenue=Sales money;Profit=After costs;Break-even=Income equals costs;E-commerce=Online selling;Digital marketing=Online promotion;Crowdfunding=Many small amounts;Patent=Invention protection;Trademark=Brand protection;Prototype=Early model;Risk=Chance of loss;Value proposition=Why choose product"
+};
+
+const $=s=>document.querySelector(s),names=Object.keys(DATA);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const pairs=t=>DATA[t].split(';').map(p=>p.split('='));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let user='',topic='',otp='',expires=0,tries=0,st=null,tick;
+const key=()=>'cs:'+user+':'+topic;
+const rec=()=>load(key())||{used:0,best:0,live:null};
+const show=id=>{['login','home','quiz','result'].forEach(x=>$('#'+x).hidden=x!==id);$('#secure').hidden=id!=='login';scrollTo(0,0)};
+
+$('#send').onclick=async()=>{
+ const email=$('#email').value.trim().toLowerCase(),code=$('#code').value.trim();
+ if(!/^[^\s@]+@gmail\.com$/.test(email)||!code)return alert('Enter Gmail and class code');
+ if(CLASS_CODES.length&&!CLASS_CODES.includes(code))return alert('Wrong class code');
+ otp=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+ expires=Date.now()+5*60000;tries=0;user=email;$('#send').disabled=true;
+ try{
+  if(EMAILJS.key){await emailjs.send(EMAILJS.service,EMAILJS.template,{to_email:email,otp},{publicKey:EMAILJS.key});$('#msg').textContent='OTP sent to Gmail. Check inbox/spam.'}
+  else $('#msg').textContent='DEMO MODE: Your OTP is '+otp;
+  $('#otpBox').hidden=false;
+ }catch{alert('Could not send email')}
+ setTimeout(()=>$('#send').disabled=false,30000);
+};
+$('#verify').onclick=()=>{
+ if(Date.now()>expires||tries>=5)return alert('OTP expired. Request new one.');
+ if($('#otp').value.trim()!==otp){tries++;return alert('Wrong OTP')}
+ home();
+};
+function home(){
+ show('home');
+ $('#topics').innerHTML=names.map((n,i)=>`<button class="topic${n===topic?' on':''}" data-i="${i}">${i+1}. ${n}<br><small>📖 Notes · ❓ 20 Questions · 🔁 2 Attempts</small></button>`).join('');
+ document.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{topic=names[b.dataset.i];home();$('#read').scrollIntoView({behavior:'smooth'})});
+ if(!topic)return;
+ const r=rec();$('#read').hidden=false;
+ $('#read').innerHTML=`<h2>📖 ${topic}</h2><p>Read first, then start quiz.</p><dl>${pairs(topic).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><p style="margin-top:14px"><b>Attempts:</b> ${r.used}/${MAX} · <b>Best:</b> ${r.best}/20</p>`;
+ const b=$('#start');b.disabled=!r.live&&r.used>=MAX;
+ b.textContent=r.live?'▶ Resume quiz':b.disabled?'No attempts left':`▶ Start quiz (${MINUTES} minutes)`;
+}
+$('#start').onclick=()=>{
+ const r=rec();
+ if(!r.live){
+  if(r.used>=MAX||!confirm('Start now? This uses one attempt.'))return;
+  const all=pairs(topic);r.used++;
+  r.live={i:0,end:Date.now()+MINUTES*60000,ans:[],qs:mix([...all]).map(([t,d])=>({d,a:t,o:mix([t,...mix(all.filter(x=>x[0]!==t)).slice(0,3).map(x=>x[0])])}))};
+  save(key(),r);
+ }
+ st=r.live;show('quiz');clearInterval(tick);tick=setInterval(clock,500);question();clock();
+};
+const keep=()=>{const r=rec();r.live=st;save(key(),r)};
+function clock(){if(!st)return;const s=Math.max(0,Math.ceil((st.end-Date.now())/1000));
+ $('#timer').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)finish();}
+function question(){
+ const q=st.qs[st.i];
+ $('#q').innerHTML=`<p>Question ${st.i+1} of 20</p><h2>Which term matches: “${esc(q.d)}”?</h2>${q.o.map((o,j)=>`<button class="option${st.ans[st.i]===o?' on':''}" data-j="${j}">${esc(o)}</button>`).join('')}<button id="next">${st.i<19?'Next →':'Submit quiz'}</button>${st.i?'<button id="back">← Back</button>':''}`;
+ document.querySelectorAll('.option').forEach(b=>b.onclick=()=>{st.ans[st.i]=q.o[b.dataset.j];keep();question()});
+ $('#next').onclick=()=>{if(st.i<19){st.i++;keep();question()}else if(confirm('Submit quiz?'))finish()};
+ if(st.i)$('#back').onclick=()=>{st.i--;keep();question()};
+}
+function finish(){
+ if(!st)return;clearInterval(tick);
+ const score=st.qs.filter((q,i)=>st.ans[i]===q.a).length;
+ const wrong=st.qs.map((q,i)=>st.ans[i]===q.a?'':`<p>❌ ${esc(q.d)}<br><b>${esc(q.a)}</b></p>`).join('');
+ const r=rec();r.live=null;r.best=Math.max(r.best,score);save(key(),r);st=null;
+ const text=`Computer Science: ${topic}\nStudent: ${user}\nScore: ${score}/20 (${score*5}%)`;
+ show('result');
+ $('#result').innerHTML=`<h2>${esc(topic)}</h2><h1>${score}/20 (${score*5}%)</h1><button id="copy">Copy result for Google Classroom</button><a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a><button id="done">Back to topics</button>${wrong?'<h2 style="margin-top:14px">Revise these</h2>'+wrong:''}`;
+ $('#copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>alert('Copied'));
+ $('#done').onclick=home;
+}
+</script>
+</body></html>
