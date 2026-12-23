@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REEKWEORTH HIGH SCHOOL | Computer Studies Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#17243a;font-family:system-ui,Arial,sans-serif;line-height:1.5}
+header{background:#142b4a;color:white;padding:30px 20px;border-bottom:5px solid #e4ad42}
+.wrap{max-width:850px;margin:auto}
+.school{font-size:clamp(1.3rem,4vw,2rem);font-weight:800;letter-spacing:.04em;margin:0}
+header p{margin:5px 0 0;color:#d7e5f6}
+main{padding:22px 16px 40px}
+.card{background:white;border:1px solid #d5deea;border-radius:16px;padding:clamp(18px,4vw,32px);box-shadow:0 5px 18px #142b4a0c;margin-bottom:16px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.9rem;color:#435774;font-weight:600}
+.track{height:9px;background:#e1e8f1;border-radius:10px;margin:12px 0 0;overflow:hidden}
+#bar{height:100%;background:#176a62;width:0;transition:width .2s}
+h1,h2,h3{line-height:1.25}
+h2{font-size:clamp(1.2rem,3vw,1.6rem);margin:10px 0 20px}
+.tag{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#176a62;font-weight:750}
+.option{display:flex;align-items:center;gap:12px;border:1px solid #cbd6e4;border-radius:10px;padding:12px;margin:10px 0;cursor:pointer}
+.option:hover,.option:has(input:checked){border-color:#176a62;background:#eaf6f2}
+input[type=radio]{accent-color:#176a62;width:19px;height:19px;flex-shrink:0}
+.letter{font-weight:750;color:#35506e}
+button{font:inherit;font-weight:650;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:#176a62;color:white}
+button:hover{filter:brightness(.93)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #d69421;outline-offset:3px}
+.secondary{background:#e4ebf4;color:#193452}
+.nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:7px}
+.num{padding:8px 3px;background:#e4ebf4;color:#193452;border:2px solid transparent}
+.num.answered{background:#cce9df;color:#125147}
+.num.current{border-color:#176a62}
+.hint{font-size:.9rem;color:#53657c}
+.correct{color:#126343;font-weight:700}
+.wrong{color:#a12626;font-weight:700}
+.review{padding:14px 0;border-top:1px solid #d5deea}
+.review p{margin:5px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p class="school">REEKWEORTH HIGH SCHOOL</p><p>Computer Studies · Holiday Work</p></div></header>
+<main class="wrap">
+<section class="card">
+<div class="meta"><span>25 multiple-choice questions</span><span id="progress">0 of 25 answered</span></div>
+<div class="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><div id="bar"></div></div>
+</section>
+<section class="card" id="quiz">
+<div class="tag" id="position"></div>
+<h2 id="question"></h2>
+<div id="options" role="radiogroup" aria-labelledby="question"></div>
+<div class="nav"><button class="secondary" id="prev">Previous</button><button id="next">Next</button><button id="submit">Submit quiz</button></div>
+</section>
+<section class="card" id="navigator">
+<h3>Question navigator</h3>
+<div class="grid" id="numbers"></div>
+<p class="hint">Green numbers indicate answered questions. Select any number to return to it.</p>
+</section>
+<section class="card" id="results" hidden>
+<h2 id="score" tabindex="-1"></h2>
+<p id="summary"></p>
+<button id="retry">Try again</button>
+<button class="secondary" id="print">Print results</button>
+<h3>Answer review</h3>
+<div id="review"></div>
+</section>
+</main>
+<script>
+const questions = [
+["Binary equivalent of denary 45?",["101101","101011","101111","110101"],0],
+["Denary value of binary 11010110?",["214","216","210","204"],0],
+["In binary addition, 1011 + 1101 = ?",["11000","10100","11010","11100"],0],
+["Which logic gate gives output 1 only when both inputs are different?",["AND","OR","XOR","NAND"],2],
+["For a NAND gate, when will the output be 0?",["When both inputs are 0","When both inputs are 1","When inputs are different","When one input is 0"],1],
+["Inputs A=1, B=0. Output = (A AND B) OR (NOT A). What is the output?",["1","0","10","Cannot be determined"],1],
+["Which is system software?",["MS Word","MS Excel","Windows 11","Google Chrome"],2],
+["Which memory is volatile and loses data when power is off?",["ROM","Hard Disk","RAM","Flash Drive"],2],
+["What is the function of the Control Unit (CU)?",["Stores data permanently","Controls and coordinates all operations","Performs calculations only","Displays output"],1],
+["Using the 1024-based classroom convention, 1 TB is equal to:",["1024 KB","1024 MB","1024 GB","1000 GB"],2],
+["In a database, what is a primary key?",["A password to open a database","A field that uniquely identifies each record","The first field in the table","A field that stores pictures"],1],
+["The query Between 200 And 400 will show:",["Values less than 200","Values from 200 to 400 inclusive","Values greater than 400","Values equal to 200 only"],1],
+["What is the best data type for phone number 0713852734?",["Number","Currency","Text / Short Text","Date/Time"],2],
+["A phishing attack is:",["A virus that deletes files","Tricking users into giving personal information through fake emails or websites","Hacking using a password","Hardware failure"],1],
+["Which is the strongest password among these examples?",["blessing123","12345678","Bl3ss!ng@2026","password"],2],
+["What does a firewall do?",["Removes viruses","Blocks unauthorised access to a network","Backs up data","Speeds up a computer"],1],
+["What is an algorithm?",["A computer program","A step-by-step procedure to solve a problem","A type of hardware","A flowchart symbol"],1],
+["In a flowchart, which symbol is used for a decision?",["Rectangle","Parallelogram","Diamond","Oval"],2],
+['What does this pseudocode do? INPUT num, IF num MOD 2 = 0 THEN PRINT "Even" ELSE PRINT "Odd".',["Checks if a number is positive","Checks if a number is even or odd","Adds two numbers","Finds the largest number"],1],
+["In Python, what is the output of print(10 // 3)?",["3.333","3","1","4"],1],
+['In Python, what is the output of print("Hello" * 2)?',["Hello Hello","HelloHello","Hello2","Error"],1],
+['Code sets x=5. If x>3, print "Yes"; otherwise print "No". What is the output?',["Yes","No","Yes No","Error"],0],
+["How many times will the loop for i in range(2, 10, 2): print(i) run?",["2 times","3 times","4 times (2, 4, 6, 8)","5 times"],2],
+["A street light switches on when it is dark. Which system does it use?",["No feedback","Open loop","Closed loop / Feedback system","Manual system"],2],
+["Teachers must enter marks, parents must view only, and admins must change everything. Which system best meets these needs?",["Static Website - $90","Limited Access School Portal - $1,450","Blog Website - $200","SMS for Admin - $550"],1]
+];
+const byId=id=>document.getElementById(id);
+let current=0, answers=Array(questions.length).fill(null), finished=false;
+function render(){
+ const q=questions[current];
+ byId("position").textContent="Question "+(current+1)+" of "+questions.length;
+ byId("question").textContent=q[0];
+ const options=byId("options"); options.replaceChildren();
+ q[1].forEach((value,i)=>{
+  const label=document.createElement("label"); label.className="option";
+  const input=document.createElement("input"); input.type="radio";input.name="answer";input.value=i;input.checked=answers[current]===i;
+  input.addEventListener("change",()=>{answers[current]=i;updateProgress();});
+  const letter=document.createElement("span");letter.className="letter";letter.textContent=String.fromCharCode(65+i)+")";
+  const content=document.createElement("span");content.textContent=value;
+  label.append(input,letter,content);options.append(label);
+ });
+ byId("prev").disabled=current===0;
+ byId("next").hidden=current===questions.length-1;
+ updateProgress();
+}
+function updateProgress(){
+ const count=answers.filter(a=>a!==null).length;
+ byId("progress").textContent=count+" of "+questions.length+" answered";
+ byId("bar").style.width=(count/questions.length*100)+"%";
+ document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow",count);
+ const grid=byId("numbers");grid.replaceChildren();
+ questions.forEach((q,i)=>{
+  const button=document.createElement("button");button.className="num"+(answers[i]!==null?" answered":"")+(i===current?" current":"");
+  button.textContent=i+1;button.setAttribute("aria-label","Question "+(i+1)+(answers[i]!==null?", answered":""));
+  if(i===current)button.setAttribute("aria-current","step");
+  button.onclick=()=>{current=i;render();byId("quiz").scrollIntoView({block:"start",behavior:"smooth"});};grid.append(button);
+ });
+}
+byId("prev").onclick=()=>{if(current>0){current--;render();}};
+byId("next").onclick=()=>{if(current<questions.length-1){current++;render();}};
+byId("submit").onclick=()=>{
+ const missing=answers.filter(a=>a===null).length;
+ if(missing && !confirm("You have "+missing+" unanswered question(s). Submit anyway?"))return;
+ finished=true;
+ const correct=questions.filter((q,i)=>answers[i]===q[2]).length;
+ byId("quiz").hidden=true;byId("navigator").hidden=true;byId("results").hidden=false;
+ byId("score").textContent="Score: "+correct+" / "+questions.length+" ("+Math.round(correct/questions.length*100)+"%)";
+ byId("summary").textContent="Each correct answer earns one mark. Unanswered questions earn zero.";
+ const review=byId("review");review.replaceChildren();
+ questions.forEach((q,i)=>{
+  const item=document.createElement("div");item.className="review";
+  const title=document.createElement("strong");title.textContent=(i+1)+". "+q[0];
+  const chosen=document.createElement("p");chosen.className=answers[i]===q[2]?"correct":"wrong";
+  chosen.textContent=(answers[i]===q[2]?"Correct":"Your answer")+": "+(answers[i]===null?"Not answered":String.fromCharCode(65+answers[i])+") "+q[1][answers[i]]);
+  const key=document.createElement("p");key.className="correct";key.textContent="Correct answer: "+String.fromCharCode(65+q[2])+") "+q[1][q[2]];
+  item.append(title,chosen,key);review.append(item);
+ });
+ byId("score").focus();
+};
+byId("retry").onclick=()=>{
+ current=0;answers=Array(questions.length).fill(null);finished=false;
+ byId("results").hidden=true;byId("quiz").hidden=false;byId("navigator").hidden=false;render();window.scrollTo(0,0);
+};
+byId("print").onclick=()=>window.print();
+render();
+</script>
+</body>
+</html>
