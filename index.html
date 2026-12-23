@@ -23,6 +23,7 @@ input,button,.btn{display:block;width:100%;min-height:56px;border-radius:16px;fo
 input{border:1.5px solid #d7e1ef;background:#fff}
 button,.btn{border:0;background:#172b5c;color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.4}
+.medium{width:70%;margin:14px auto 0;min-height:50px;background:#fff;color:#172b5c;border:2px dashed #94a3b8}
 .topic{text-align:left;background:#fff;color:#172b5c;border:1.5px solid #d7e1ef}
 .topic.on{background:#eaf2ff;border-color:#172b5c}
 .option{text-align:left;background:#fff;color:#172b45;font-weight:400;border:1.5px solid #d7e1ef}
@@ -58,7 +59,11 @@ footer{text-align:center;padding:22px;color:#52657f}footer a{color:#172b5c;font-
 <div class="secure" id="secure">🛡️ Secure access · Computer Science Portal</div>
 
 <div id="home" hidden>
-<section class="card"><h2>Choose a topic</h2><div id="topics"></div></section>
+<section class="card">
+<h2>Choose a topic</h2>
+<button class="medium" disabled>✍️ Structured Qns<br><small>Coming Soon</small></button>
+<div id="topics"></div>
+</section>
 <section class="card" id="read" hidden></section>
 <button id="start" disabled>Choose a topic first</button>
 <a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a>
@@ -70,16 +75,10 @@ footer{text-align:center;padding:22px;color:#52657f}footer a{color:#172b5c;font-
 
 <script>
 const EMAILJS={key:"",service:"",template:""};
-const SHEET_URL="PASTE_YOUR_WEB_APP_URL_HERE";
-const CLASSES={
- "h4ge2vs4":"Form 1 Platinum",
- "ozuksarf":"Form 1 G and 1 D",
- "fmy26zcv":"Form 2",
- "smtyzggz":"Form 3"
-};
+const SHEET_URL="PASTE_YOUR_REAL_EXEC_URL_HERE";
+const CLASSES={"h4ge2vs4":"Form 1 Platinum","ozuksarf":"Form 1 G and 1 D","fmy26zcv":"Form 2","smtyzggz":"Form 3"};
 const CLASS_CODES=Object.keys(CLASSES);
 const MINUTES=20,MAX=2;
-
 const DATA={
 "Data Representation":"Bit=A single 0 or 1;Byte=A group of 8 bits;Binary=Base 2;Denary=Base 10;Hexadecimal=Base 16;ASCII=7-bit character code;Unicode=World language character code;Pixel=Smallest part of image;Resolution=Number of pixels;Colour depth=Bits per pixel;Sampling rate=Samples per second;Lossy=Permanently removes data;Lossless=Exact rebuilding;Overflow=Result too large;Kibibyte=1024 bytes;Parity bit=Detects errors;Check digit=Validates number;Metadata=Data about file;Nibble=4 bits;Sample resolution=Bits per sample",
 "Automated Systems":"Sensor=Measures physical quantity;Actuator=Creates movement;Microprocessor=Decides using stored values;ADC=Analogue to digital;DAC=Digital to analogue;Feedback=Output affects input;Open loop=Ignores output;Closed loop=Adjusts using output;Temperature sensor=Greenhouse input;Light sensor=Street lamp input;Pressure sensor=Weight input;Infrared sensor=Motion alarm;Moisture sensor=Irrigation input;Embedded system=Computer inside device;Robot=Programmable machine;Stored value=Preset figure;Buzzer=Sound output;Motor=Opens door;Monitoring=Records readings;Control=Changes conditions",
@@ -94,7 +93,6 @@ const DATA={
 "Artificial Intelligence":"AI=Human-like intelligence;Machine learning=Improves from data;Deep learning=Neural networks;Neural network=Connected nodes;Training data=Teaching examples;Expert system=Specialist advice;Knowledge base=Stored facts;Rule base=IF THEN rules;Inference engine=Applies rules;Explanation system=Why conclusion;Chatbot=Converses;NLP=Understands language;Computer vision=Interprets images;Robotics=Physical machines;Supervised=Labelled examples;Unsupervised=Unlabelled patterns;Bias=Unfair data;Turing test=Pass as human;Generative AI=Creates content;Automation=Little human effort",
 "Technopreneurship":"Technopreneur=Tech business person;Innovation=Useful new idea;Invention=New creation;Startup=Young business;Business plan=Goals document;Market research=Customer needs;Target market=Aimed group;SWOT=Strengths weaknesses;Capital=Start money;Revenue=Sales money;Profit=After costs;Break-even=Income equals costs;E-commerce=Online selling;Digital marketing=Online promotion;Crowdfunding=Many small amounts;Patent=Invention protection;Trademark=Brand protection;Prototype=Early model;Risk=Chance of loss;Value proposition=Why choose product"
 };
-
 const $=s=>document.querySelector(s),names=Object.keys(DATA);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const pairs=t=>DATA[t].split(';').map(p=>p.split('='));
@@ -105,23 +103,21 @@ let user='',classCode='',topic='',otp='',expires=0,tries=0,st=null,tick;
 const key=()=>'cs:'+user+':'+topic;
 const rec=()=>load(key())||{used:0,best:0,live:null};
 const show=id=>{['login','home','quiz','result'].forEach(x=>$('#'+x).hidden=x!==id);$('#secure').hidden=id!=='login';scrollTo(0,0)};
-
 $('#send').onclick=async()=>{
  const email=$('#email').value.trim().toLowerCase(),code=$('#code').value.trim();
  if(!/^[^\s@]+@gmail\.com$/.test(email)||!code)return alert('Enter Gmail and class code');
  if(!CLASS_CODES.includes(code))return alert('Wrong class code');
  otp=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
- expires=Date.now()+5*60000;tries=0;user=email;classCode=code;
- localStorage.setItem('code',code);$('#send').disabled=true;
+ expires=Date.now()+5*60000;tries=0;user=email;classCode=code;$('#send').disabled=true;
  try{
-  if(EMAILJS.key){await emailjs.send(EMAILJS.service,EMAILJS.template,{to_email:email,otp},{publicKey:EMAILJS.key});$('#msg').textContent='OTP sent to Gmail. Check inbox/spam.'}
+  if(EMAILJS.key){await emailjs.send(EMAILJS.service,EMAILJS.template,{to_email:email,otp},{publicKey:EMAILJS.key});$('#msg').textContent='OTP sent to Gmail.'}
   else $('#msg').textContent='DEMO MODE: Your OTP is '+otp;
   $('#otpBox').hidden=false;
  }catch{alert('Could not send email')}
  setTimeout(()=>$('#send').disabled=false,30000);
 };
 $('#verify').onclick=()=>{
- if(Date.now()>expires||tries>=5)return alert('OTP expired. Request new one.');
+ if(Date.now()>expires||tries>=5)return alert('OTP expired.');
  if($('#otp').value.trim()!==otp){tries++;return alert('Wrong OTP')}
  home();
 };
@@ -160,17 +156,12 @@ function finish(){
  const score=st.qs.filter((q,i)=>st.ans[i]===q.a).length;
  const wrong=st.qs.map((q,i)=>st.ans[i]===q.a?'':`<p>❌ ${esc(q.d)}<br><b>${esc(q.a)}</b></p>`).join('');
  const r=rec();r.live=null;r.best=Math.max(r.best,score);save(key(),r);st=null;
-
- if(SHEET_URL.startsWith('https://')){
-  fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({
-   className:CLASSES[classCode],email:user,code:classCode,
-   topic:topic,score:score,percent:score*5,attempt:r.used
-  })});
+ if(SHEET_URL.startsWith('https://script.google.com')){
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({className:CLASSES[classCode],email:user,code:classCode,topic,score,percent:score*5,attempt:r.used})});
  }
-
  const text=`Computer Science: ${topic}\nClass: ${CLASSES[classCode]}\nStudent: ${user}\nScore: ${score}/20 (${score*5}%)`;
  show('result');
- $('#result').innerHTML=`<h2>${esc(topic)}</h2><h1>${score}/20 (${score*5}%)</h1><p>${CLASSES[classCode]} · Result sent to teacher</p><button id="copy">Copy result for Google Classroom</button><a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a><button id="done">Back to topics</button>${wrong?'<h2 style="margin-top:14px">Revise these</h2>'+wrong:''}`;
+ $('#result').innerHTML=`<h2>${esc(topic)}</h2><h1>${score}/20 (${score*5}%)</h1><p>${CLASSES[classCode]}</p><button id="copy">Copy result for Google Classroom</button><a class="btn" href="https://classroom.google.com" target="_blank">Open Google Classroom</a><button id="done">Back to topics</button>${wrong?'<h2 style="margin-top:14px">Revise these</h2>'+wrong:''}`;
  $('#copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>alert('Copied'));
  $('#done').onclick=home;
 }
